@@ -1,10 +1,12 @@
 # This module defines a simple Matrix type and some basic operations on it.
 
+from .vector import Vector, dot_product
+
 # Matrix represents a 2D array of floats.
 Matrix = list[list[float]]
 
 
-def shape(m: Matrix) -> tuple[int, int]:
+def shape_of(matrix: Matrix) -> tuple[int, int]:
     """Returns the shape of a matrix.
 
     Parameters
@@ -18,10 +20,10 @@ def shape(m: Matrix) -> tuple[int, int]:
         The shape of the matrix as a tuple (number of rows, number of columns).
     """
 
-    return len(m), len(m[0]) if m else 0
+    return len(matrix), len(matrix[0])
 
 
-def vector_to_matrix(v: list[float], axis: int = 0) -> Matrix:
+def vector_to_matrix(v: Vector, axis: int = 0) -> Matrix:
     """Converts a vector to a matrix.
 
     Parameters
@@ -67,7 +69,43 @@ def flatten(m: Matrix) -> list[float]:
     return [x for row in m for x in row]
 
 
-def multiply(m1: Matrix, m2: Matrix) -> Matrix:
+def transpose(matrix: Matrix) -> Matrix:
+    """Transposes a matrix.
+
+    Parameters
+    ----------
+    matrix : Matrix
+        The matrix to transpose.
+
+    Returns
+    -------
+    Matrix
+        The transposed matrix.
+    """
+
+    m, n = shape_of(matrix)
+    matrix_t: Matrix = [[] for _ in range(n)]
+    for i in range(m):
+        for j in range(n):
+            matrix_t[j].append(matrix[i][j])
+
+    return matrix_t
+
+
+def matrix_add(matrix_1: Matrix, matrix_2: Matrix) -> Matrix:
+    m1, n1 = shape_of(matrix_1)
+    if (m1, n1) != shape_of(matrix_2):
+        raise ValueError('Shapes of two matrices are not identical')
+
+    ans: Matrix = [[] for _ in range(m1)]
+    for i in range(m1):
+        for j in range(n1):
+            ans[i].append(matrix_1[i][j] + matrix_2[i][j])
+
+    return ans
+
+
+def matrix_multiply(matrix_1: Matrix, matrix_2: Matrix) -> Matrix:
     """Multiplies two matrices.
 
     Parameters
@@ -89,4 +127,17 @@ def multiply(m1: Matrix, m2: Matrix) -> Matrix:
         of rows in the second matrix.
     """
 
-    return []
+    m1, n1 = shape_of(matrix_1)
+    m2, n2 = shape_of(matrix_2)
+    if n1 != m2:
+        raise ValueError(
+            f"matrix dimension doesn't matrix ({m1} x {n1}) x ({m2} x {n2})"
+        )
+
+    m2t: Matrix = transpose(matrix_2)
+    ans: Matrix = [[] for _ in range(m1)]
+    for i, m1_row in enumerate(matrix_1):
+        for m2t_row in m2t:
+            ans[i].append(dot_product(m1_row, m2t_row))
+
+    return ans

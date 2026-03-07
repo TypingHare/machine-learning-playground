@@ -1,3 +1,10 @@
+# This module defines a type alias for vectors and functions for vector
+# operations.
+
+# Vector represents a 1D array of floats.
+Vector = list[float]
+
+
 def dot_product(v1: list[float], v2: list[float]) -> float:
     """Returns the dot product (or scalar product) of two vectors.
 
